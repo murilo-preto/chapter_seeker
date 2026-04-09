@@ -18,7 +18,7 @@ def extract_segment_pcm(path: Path, start_s: float, end_s: float) -> bytes:
 
     Uses ffmpeg directly for frame-accurate seeking and format conversion.
     The returned bytes are raw signed 16-bit little-endian PCM at 16kHz mono,
-    with no WAV header — ready for vosk's KaldiRecognizer.
+    with no WAV header — ready for faster-whisper via pcm_to_float32().
 
     Requires ffmpeg to be installed on the system.
     """

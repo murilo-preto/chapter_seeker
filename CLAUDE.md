@@ -15,7 +15,7 @@ pytest
 pytest tests/test_embedder.py -v
 
 # Run the tool
-chapter-seeker --audio book.mp3 --epub book.epub --output index.json --model-dir /path/to/vosk-model
+chapter-seeker --audio book.mp3 --epub book.epub --output index.json
 
 # Lint
 ruff check src/ tests/
@@ -23,7 +23,7 @@ ruff check src/ tests/
 
 **System dependency:** `ffmpeg` must be installed (`apt install ffmpeg` / `brew install ffmpeg`). Audio extraction uses ffmpeg directly via subprocess.
 
-**vosk model:** Download separately from https://alphacephei.com/vosk/models — recommended `vosk-model-en-us-0.22` (~40MB). Pass its directory path to `--model-dir`.
+**STT model:** Downloaded automatically from HuggingFace on first run. Default is `tiny` (~75MB). Override with `--model` (choices: `tiny`, `base`, `small`, `medium`, `large-v3`).
 
 **Embedding model:** Downloaded automatically from HuggingFace on first run (~80MB). Default is `all-MiniLM-L6-v2`. Override with `--embed-model`.
 
@@ -51,7 +51,7 @@ The tool finds chapter timestamps in a single audiobook MP3 by matching transcri
 | `models.py` | `Chapter`, `AnchorPoint`, `ChapterTimestamp` dataclasses |
 | `epub_parser.py` | EPUB spine → `list[Chapter]` + `full_text` |
 | `audio_handler.py` | Duration probe (mutagen), segment extraction (ffmpeg) → PCM bytes |
-| `transcriber.py` | vosk singleton model, PCM → normalized text |
+| `transcriber.py` | faster-whisper model cache, PCM → normalized text |
 | `embedder.py` | Chunk + embed EPUB text; cosine-similarity `find_position()` |
 | `anchor.py` | 16 equally-spaced 30-second probes → `list[AnchorPoint]`, monotonicity validation |
 | `interpolator.py` | Linear interpolation between anchors |

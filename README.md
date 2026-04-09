@@ -4,7 +4,7 @@ Find where each chapter begins in an audiobook MP3 by aligning the EPUB text to 
 
 ## How it works
 
-1. **Anchor pass** — picks 16 equally-spaced points across the audio and transcribes a **30-second window** at each point using [vosk](https://alphacephei.com/vosk/). Each transcript is matched to a position in the EPUB text, producing up to 16 `(audio_time, book_position)` anchor points. Only 16 × 30 s = 8 minutes of audio is ever decoded, regardless of the book's length.
+1. **Anchor pass** — picks 16 equally-spaced points across the audio and transcribes a **30-second window** at each point using [faster-whisper](https://github.com/SYSTRAN/faster-whisper). Each transcript is matched to a position in the EPUB text, producing up to 16 `(audio_time, book_position)` anchor points. Only 16 × 30 s = 8 minutes of audio is ever decoded, regardless of the book's length.
 2. **Binary search** — for each EPUB chapter boundary, linearly interpolates between the two surrounding anchors to get an initial time estimate, then halves the search interval — transcribing a **30-second probe centered on the midpoint** and checking whether the audio falls before or after the chapter boundary — until the start time is within 5 seconds.
 
 Output is a JSON file with a timestamp for each chapter.
@@ -19,8 +19,7 @@ Output is a JSON file with a timestamp for each chapter.
   # macOS
   brew install ffmpeg
   ```
-- A **vosk English model** downloaded from https://alphacephei.com/vosk/models  
-  Recommended: `vosk-model-en-us-0.22` (~40 MB). Extract it anywhere and pass the directory path to `--model-dir`.
+- A **faster-whisper STT model** — downloaded automatically from HuggingFace on first run. The default `tiny` model is ~75 MB; larger models (`base`, `small`, `medium`, `large-v3`) trade speed for accuracy.
 - A **sentence-transformers embedding model** — downloaded automatically from HuggingFace on first run (~80 MB for the default `all-MiniLM-L6-v2`).
 
 ## Installation
@@ -37,8 +36,7 @@ pip install -e .
 chapter-seeker \
   --audio  /path/to/book.mp3 \
   --epub   /path/to/book.epub \
-  --output index.json \
-  --model-dir /path/to/vosk-model-en-us-0.22
+  --output index.json
 ```
 
 ### Options
@@ -48,7 +46,7 @@ chapter-seeker \
 | `--audio` | *(required)* | Audiobook file (any format ffmpeg supports: MP3, M4B, AAC, …) |
 | `--epub` | *(required)* | Matching EPUB file |
 | `--output` | *(required)* | Output JSON file path |
-| `--model-dir` | *(required)* | Path to vosk model directory |
+| `--model` | `tiny` | faster-whisper model size: `tiny`, `base`, `small`, `medium`, `large-v3` |
 | `--embed-model` | `all-MiniLM-L6-v2` | Sentence-transformers model for book indexing |
 | `--segments` | `16` | Number of anchor segments for the initial pass |
 | `--threshold` | `5.0` | Binary search stops when the interval is this many seconds wide |
@@ -65,7 +63,9 @@ chapter-seeker \
     "total_chapters": 24,
     "generated_at": "2026-04-08T21:32:00+00:00",
     "threshold_s": 5.0,
-    "segments": 16
+    "segments": 16,
+    "embed_model": "all-MiniLM-L6-v2",
+    "whisper_model": "tiny"
   },
   "anchors": [
     {"audio_time_s": 1350.2, "book_position": 0.061234},
