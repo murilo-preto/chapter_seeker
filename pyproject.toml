@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "chapter-seeker"
+version = "0.1.0"
+description = "Find chapter timestamps in audiobooks by aligning EPUB text to audio"
+requires-python = ">=3.11"
+dependencies = [
+    "ebooklib>=0.18",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.0",
+    "mutagen>=1.47",
+    "numpy>=1.26",
+    "faster-whisper>=1.0",
+    "sentence-transformers>=3.0",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+]
+
+[project.scripts]
+chapter-seeker = "chapter_seeker.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chapter_seeker"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.mypy]
+strict = true
